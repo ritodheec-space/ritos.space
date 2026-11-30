@@ -112,6 +112,26 @@ html, body {
 .c-orange { color: var(--c-orange); }
 .c-pink   { color: var(--c-pink);   }
 
+/* Scroll hint — centered on screen, just under the name block */
+.scroll-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 1.8dvh;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.5px;
+  color: #999;
+  opacity: 0.7;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  z-index: 1;
+}
+
 
 /* ──────────────────────────────────────────────────────────────
    6. BLUR OVERLAY
