@@ -10,16 +10,7 @@
      LOCATION: js/project-strip.js  lines 13 – 31
 ════════════════════════════════════════════════════════════════ */
 var STRIP_PROJECTS = [
-  { name: 'fashion',        file: 'fashion.html',        img: '../images/projects/Fashion.jpg'                  },
-  { name: 'flatware',       file: 'flatware.html',       img: '../images/projects/flatware.png'                 },
-  { name: 'shelf',          file: 'shelf.html',          img: '../images/projects/Organization (shelf).jpeg'    },
-  { name: 'dispenser',      file: 'dispenser.html',      img: '../images/projects/Dispenser.jpg'                },
-  { name: 'timer',          file: 'timer.html',          img: '../images/projects/Timer.png'                    },
-  { name: 'knife',          file: 'knife.html',          img: '../images/projects/Fang(knife).jpeg'             },
-  { name: 'design drawing', file: 'design-drawing.html', img: '../images/projects/Design Drawing.jpeg'          },
-  { name: 'CAD',            file: 'cad.html',            img: '../images/projects/CAD.png'                      },
   { name: 'bus app',        file: 'bus-app.html',        img: '../images/projects/Bus.png'                      },
-  { name: 'muuto',          file: 'muuto.html',          img: '../images/projects/muuto.png'                    },
   { name: 'chair',          file: 'chair.html',          img: '../images/projects/Chair.png'                    },
   { name: 'calculator',     file: 'calculator.html',     img: '../images/projects/Calculator.png'               },
   { name: 'booth',          file: 'booth.html',          img: '../images/projects/booth.png'                    },
