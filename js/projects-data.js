@@ -6,6 +6,7 @@
    TO ADD / REMOVE A PROJECT: edit the list below.
 ════════════════════════════════════════════════════════════════ */
 var PROJECTS = [
+  { name: 'tides',          url: 'projects/tides.html',          img: 'images/projects/bg/tides.jpg'       },
   { name: 'mask',           url: 'projects/mask.html',           img: 'images/projects/bg/mask.jpg'        },
   { name: 'flux stove',     url: 'projects/flux-stove.html',     img: 'images/projects/bg/flux-stove.jpg'  },
   { name: 'dragon',         url: 'projects/dragon.html',         img: 'images/projects/bg/dragon.jpg'      },
