@@ -32,30 +32,81 @@
     <div class="projects-bg" id="projectsBg"></div>
   </main>
 
+  <!-- Hover description (desktop only, floats on the left side) -->
+  <aside class="proj-desc" id="projDesc"><p class="proj-desc-text" id="projDescText"></p></aside>
+
   <script src="js/main.js"></script>
   <script src="js/projects-data.js"></script>
+  <script src="js/projects-mobile.js"></script>
+  <script src="js/projects-filters.js"></script>
+  <script src="js/page-transitions.js"></script>
   <script>
     /* ── Project dock ── */
     (function () {
       var dock   = document.getElementById('projDock');
       var bg     = document.getElementById('projectsBg');
       var BASE   = 15, MAX = 27, RADIUS = 110;
+      var desc     = document.getElementById('projDesc');
+      var descText = document.getElementById('projDescText');
 
-      PROJECTS.forEach(function(p) {
+      /* where each description floats: left side, lower 75% of the
+         screen, a little different for every project */
+      var SPOTS = [
+        { top: 58, left: 4.0 }, { top: 36, left: 2.4 }, { top: 72, left: 5.5 },
+        { top: 46, left: 3.0 }, { top: 80, left: 2.0 }, { top: 30, left: 6.0 },
+        { top: 64, left: 2.8 }, { top: 40, left: 4.6 }, { top: 76, left: 3.6 },
+        { top: 52, left: 6.4 }, { top: 33, left: 3.2 }, { top: 68, left: 4.8 }
+      ];
+      var hideT = null;
+
+      function inCat(p) {
+        var cat = window.ProjectFilters && ProjectFilters.current();
+        return !cat || (p.cats || []).indexOf(cat) !== -1;
+      }
+
+      function show(p, i) {
+        clearTimeout(hideT);
+        var withImg = !!p.img && inCat(p);
+        if (withImg) {
+          bg.style.backgroundImage = 'url("' + p.img + '")';
+          bg.classList.add('active');
+        } else {
+          bg.classList.remove('active');
+        }
+        if (p.desc) {
+          var spot = SPOTS[i % SPOTS.length];
+          desc.classList.remove('on');
+          descText.textContent = p.desc;
+          desc.style.top  = spot.top + 'vh';
+          desc.style.left = spot.left + 'vw';
+          desc.classList.toggle('on-light', !withImg);   /* plain white page: dark text */
+          /* keep the paragraph clear of the category buttons at the bottom */
+          var cats = document.querySelector('.proj-cats');
+          if (cats) {
+            var limit = cats.getBoundingClientRect().top - 16;
+            var over  = desc.getBoundingClientRect().top + desc.offsetHeight - limit;
+            if (over > 0) desc.style.top = (desc.offsetTop - over) + 'px';
+          }
+          void desc.offsetWidth;
+          desc.classList.add('on');
+        }
+      }
+      function hide() {
+        bg.classList.remove('active');
+        hideT = setTimeout(function () { desc.classList.remove('on'); }, 40);
+      }
+
+      PROJECTS.forEach(function(p, i) {
         var a           = document.createElement('a');
         a.href          = p.url;
         a.textContent   = p.name;
         a.className     = 'proj-dock-item';
-        if (p.img) {
-          new Image().src = p.img;
-          a.addEventListener('mouseenter', function() {
-            bg.style.backgroundImage = 'url("' + p.img + '")';
-            bg.classList.add('active');
-          });
-          a.addEventListener('mouseleave', function() {
-            bg.classList.remove('active');
-          });
-        }
+        a.setAttribute('data-cats', (p.cats || []).join(' '));
+        if (p.img) new Image().src = p.img;
+        a.addEventListener('mouseenter', function() { show(p, i); });
+        a.addEventListener('mouseleave', hide);
+        a.addEventListener('focus', function() { show(p, i); });
+        a.addEventListener('blur', hide);
         dock.appendChild(a);
       });
 

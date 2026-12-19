@@ -10,27 +10,13 @@
    data-project="<reel name>" marks the current project in the reel;
    data-header="none" skips the ritos.space pill (Tides has its own).
 
-   TO ADD / REMOVE A PROJECT: edit REEL below AND js/projects-data.js
-   (same order) — the reel and the projects list must match.
+   The reel is built from js/projects-data.js (the projects page
+   list), so it always shows the same projects in the same order.
 ════════════════════════════════════════════════════════════════ */
 (function () {
   var me = document.currentScript;
   var ROOT = me.src.replace(/js\/site-chrome\.js.*$/, '');   // site root URL
 
-  var REEL = [
-    { name: 'tides',      url: 'projects/tides.html',          img: 'images/projects/bg/tides.jpg' },
-    { name: 'mask',       url: 'projects/v13/mask.html',       img: 'images/projects/mask.png' },
-    { name: 'flux stove', url: 'projects/v13/flux-stove.html', img: 'images/projects/Flux.png' },
-    { name: 'dragon',     url: 'projects/v13/dragon.html',     img: 'images/projects/Dragon.jpeg' },
-    { name: 'train',      url: 'projects/v13/train.html',      img: 'images/projects/lego train.png' },
-    { name: 'booth',      url: 'projects/v13/booth.html',      img: 'images/projects/booth.png' },
-    { name: 'calculator', url: 'projects/v13/calculator.html', img: 'images/projects/Calculator.png' },
-    { name: 'chair',      url: 'projects/v13/chair.html',      img: 'images/projects/Chair.png' },
-    { name: 'bus app',    url: 'projects/v13/bus-app.html',    img: 'images/projects/Bus.png' },
-    { name: 'timer',      url: 'projects/v13/timer.html',      img: 'images/projects/Timer.png' },
-    { name: 'shelf',      url: 'projects/v13/shelf.html',      img: 'images/projects/Organization (shelf).jpeg' },
-    { name: 'fashion',    url: 'projects/v13/fashion.html',    img: 'images/projects/Fashion.jpg' }
-  ];
   var current = me.dataset.project || '';
   var body = document.body;
 
@@ -55,24 +41,34 @@
     while (wrap.firstChild) body.insertBefore(wrap.firstChild, back.nextSibling);
   }
 
-  /* project reel footer */
-  var strip = document.createElement('div');
-  strip.className = 'proj-strip';
-  strip.setAttribute('aria-label', 'Browse projects');
-  strip.setAttribute('role', 'navigation');
-  var activeEl = null;
-  REEL.forEach(function (p) {
-    var a = document.createElement('a');
-    a.href = ROOT + p.url; a.className = 'proj-strip-item'; a.title = p.name;
-    var img = document.createElement('img');
-    img.src = ROOT + p.img; img.alt = p.name; img.loading = 'lazy';
-    a.appendChild(img); strip.appendChild(a);
-    if (p.name === current) { a.classList.add('active'); activeEl = a; }
-  });
-  body.appendChild(strip);
-  if (activeEl) setTimeout(function () {
-    strip.scrollLeft = activeEl.offsetLeft - strip.offsetWidth / 2 + activeEl.offsetWidth / 2;
-  }, 80);
+  /* project reel footer — built from the projects page list */
+  function buildReel() {
+    if (typeof PROJECTS === 'undefined') return;
+    var strip = document.createElement('div');
+    strip.className = 'proj-strip';
+    strip.setAttribute('aria-label', 'Browse projects');
+    strip.setAttribute('role', 'navigation');
+    var activeEl = null;
+    PROJECTS.forEach(function (p) {
+      var a = document.createElement('a');
+      a.href = ROOT + p.url; a.className = 'proj-strip-item'; a.title = p.name;
+      var img = document.createElement('img');
+      img.src = ROOT + (p.thumb || p.img); img.alt = p.name; img.loading = 'lazy';
+      a.appendChild(img); strip.appendChild(a);
+      if (p.name === current) { a.classList.add('active'); activeEl = a; }
+    });
+    body.appendChild(strip);
+    if (activeEl) setTimeout(function () {
+      strip.scrollLeft = activeEl.offsetLeft - strip.offsetWidth / 2 + activeEl.offsetWidth / 2;
+    }, 80);
+  }
+  if (typeof PROJECTS !== 'undefined') buildReel();
+  else {
+    var d = document.createElement('script');
+    d.src = ROOT + 'js/projects-data.js';
+    d.onload = buildReel;
+    body.appendChild(d);
+  }
 
   /* header + menu behaviour: the live site's own main.js */
   var s = document.createElement('script');
@@ -81,4 +77,35 @@
     var h = document.getElementById('siteHeader'); if (h) h.remove();
   };
   body.appendChild(s);
+  /* ── Page transitions (pairs with js/page-transitions.js on
+     projects.html). Arriving from the list: the page finishes
+     sliding in from the left. "← projects": the page blurs away
+     to nothing, then the list clears in from the blur. ── */
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ptCss = document.createElement('style');
+  ptCss.textContent =
+    'html.pt-enter body{animation:ptSlideIn 0.55s cubic-bezier(0.2,0.7,0.2,1) both}' +
+    '@keyframes ptSlideIn{from{transform:translateX(-14vw);opacity:0}to{transform:none;opacity:1}}' +
+    'html.pt-leave body{transition:filter 0.75s ease-in,opacity 0.75s ease-in;filter:blur(48px);opacity:0;pointer-events:none}';
+  document.head.appendChild(ptCss);
+  try {
+    if (sessionStorage.getItem('pt') === 'open') {
+      sessionStorage.removeItem('pt');
+      if (!reducedMotion) {
+        document.documentElement.classList.add('pt-enter');
+        setTimeout(function () { document.documentElement.classList.remove('pt-enter'); }, 650);
+      }
+    }
+  } catch (e) {}
+  back.addEventListener('click', function (e) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reducedMotion) return;
+    e.preventDefault();
+    var url = back.href;
+    try { sessionStorage.setItem('pt', 'back'); } catch (err) {}
+    document.documentElement.classList.add('pt-leave');
+    setTimeout(function () { window.location.href = url; }, 760);
+  });
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) document.documentElement.classList.remove('pt-leave', 'pt-enter');
+  });
 })();

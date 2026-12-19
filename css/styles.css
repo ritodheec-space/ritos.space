@@ -287,3 +287,23 @@ html, body {
   /* Site header bigger for tap */
   .site-header { font-size: 16px; padding: 8px; }
 }
+
+/* Phones: "scroll to open menu" sits in the middle of the screen,
+   just under the homepage speed dial (js/speed-dial.js). */
+@media (max-width: 768px) {
+  .landing .scroll-hint {
+    top: calc(50% + 70px);
+    bottom: auto;
+    z-index: 15;
+  }
+}
+.scroll-hint .hint-phone { display: none; }
+@media (max-width: 768px) {
+  .scroll-hint .hint-desk  { display: none; }
+  .scroll-hint .hint-phone { display: inline; }
+}
+.scroll-hint .hint-arrow { vertical-align: -1px; margin-right: 3px; }
+@media (max-width: 768px) { .landing .scroll-hint { font-size: 12px; } }
+/* Phones: the homepage handles its own swipes (sideways = video
+   speed, up/down = menu), so the page itself shouldn't pan. */
+@media (max-width: 768px) { body[data-menu="scroll"] { touch-action: none; } }

@@ -68,3 +68,307 @@
   .proj-dock-item { font-size: 18px; padding: 7px 0; }
 }
 
+
+/* ================================================================
+   Phone projects list — wave + fading background
+   (built by js/projects-mobile.js; hidden on desktop)
+================================================================ */
+.mproj { display: none; }
+
+@media (max-width: 768px) {
+  .proj-dock,
+  .projects-bg { display: none; }
+
+  .mproj {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: #ffffff;
+  }
+
+  .mproj-bg { position: absolute; inset: 0; pointer-events: none; }
+  .mproj-layer {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  .mproj-layer.on { opacity: 1; }
+  .mproj-veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.55);   /* same veil as desktop */
+  }
+
+  /* fixed list, like the desktop dock; js sets top, row height and
+     font size so all names fit between the buttons and the bottom */
+  .mproj-list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 150px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    touch-action: none;
+  }
+  .mproj-list li {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Same look as the desktop dock names; size comes from a scale set
+     in js (32px * scale), so rows never move while the wave passes. */
+  .mproj-item {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: 0.8px;
+    line-height: 1.2;
+    color: #0a1946;
+    text-decoration: none;
+    text-transform: lowercase;
+    white-space: nowrap;
+    opacity: 0.7;
+    transform: scale(0.5625);
+    transform-origin: center;
+    transition: opacity 0.12s ease;
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mproj-item.hover { opacity: 1; }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .mproj-layer { transition: none; }
+}
+
+
+/* ================================================================
+   Category buttons — bottom of the screen (desktop + phone)
+   (built by js/projects-filters.js)
+================================================================ */
+.proj-cats {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+.proj-cat {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 300;
+  letter-spacing: 0.8px;
+  color: #0a1946;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.2s, background 0.2s, color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.proj-cat:hover { opacity: 1; }
+.proj-cat.on {
+  background: #0a1946;
+  color: #fff;
+  border-color: #0a1946;
+  opacity: 1;
+}
+.proj-cat:focus-visible { outline: 2px solid #0a1946; outline-offset: 2px; }
+
+/* lit / dimmed names while a category is on */
+body.cat-on .proj-dock-item,
+body.cat-on .mproj-item { opacity: 0.25; }
+body.cat-on .proj-dock-item:hover,
+body.cat-on .mproj-item.hover { opacity: 0.5; }
+body.cat-on .proj-dock-item.cat-match,
+body.cat-on .mproj-item.cat-match { opacity: 1; }
+
+
+/* ================================================================
+   Hover description — desktop. No card and no title: a small
+   paragraph floating on the left side, nothing behind it. Every
+   picture sits under the page's white veil, so the background is
+   always light: navy text (the names' colour) is what contrasts.
+================================================================ */
+.proj-desc {
+  position: fixed;
+  left: 4vw;
+  top: 60vh;
+  z-index: 6;
+  width: 300px;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+.proj-desc.on { opacity: 1; transform: none; }
+.proj-desc-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0.2px;
+  color: #0a1946;
+}
+
+
+/* ================================================================
+   Phone: category row + bottom pop-up card
+================================================================ */
+.msheet { display: none; }
+
+@media (max-width: 768px) {
+  .proj-desc { display: none; }
+
+  /* phones: category buttons sit at the bottom of the screen (Rito) */
+  .proj-cats {
+    top: auto;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    left: 0;
+    right: 0;
+    transform: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 0 14px;
+  }
+  .proj-cat {
+    font-size: 13.5px;
+    letter-spacing: 0.4px;
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+
+  .msheet {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .msheet.open { pointer-events: auto; }
+  .msheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 25, 70, 0.18);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .msheet.open .msheet-backdrop { opacity: 1; }
+
+  .msheet-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: min(64vh, 560px);
+    border-radius: 26px 26px 0 0;
+    overflow: hidden;
+    background: #0a1946;
+    color: #fff;
+    transform: translateY(105%);
+    transition: transform 0.38s cubic-bezier(.2, .8, .2, 1);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
+    touch-action: none;
+  }
+  .msheet.open .msheet-card { transform: translateY(0); }
+  .msheet-card.drag { transition: none; }
+  .msheet.leaving .msheet-card { transition: transform 0.26s ease-in; }
+
+  .msheet-img {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+  }
+  .msheet-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 22%, rgba(5,12,35,0.1) 36%, rgba(5,12,35,0.7) 54%, rgba(5,12,35,0.9) 72%, rgba(5,12,35,0.94) 100%);
+  }
+  .msheet-grip {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    margin-left: -19px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.75);
+  }
+  .msheet-x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #0a1946;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .msheet-body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 24px calc(24px + env(safe-area-inset-bottom));
+  }
+  .msheet-name {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 300;
+    letter-spacing: 0.8px;
+    text-transform: lowercase;
+  }
+  .msheet-text {
+    margin: 0 0 20px;
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .msheet-go {
+    display: block;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.8px;
+    color: #0a1946;
+    background: #fff;
+    border-radius: 999px;
+    padding: 14px 20px;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .msheet-card, .msheet-backdrop { transition: none; }
+}
