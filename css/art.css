@@ -115,10 +115,23 @@
 
 @media (max-width: 768px) {
   /* 2-column dropdown on mobile */
+  /* Phones: one column that always fits inside the screen; long
+     titles wrap onto a second line, indented under the first. */
   .art-list-dropdown {
-    grid-template-columns: repeat(2, max-content);
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100vw - 32px);
+    max-width: none;
+    box-sizing: border-box;
     max-height: 70vh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .art-list-dropdown li a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+    padding: 8px 18px 8px 30px;
+    text-indent: -12px;
   }
   .art-list-dropdown li:nth-child(4n+1):not(:first-child) { border-top: none; }
 
