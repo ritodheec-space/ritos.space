@@ -362,6 +362,7 @@ body.past .gl1{transform:translateX(calc(-50% + var(--c1)))}body.past .gl2{trans
 .bar a{white-space:nowrap;padding:8px 12px;font-size:13px}
 }
 </style>
+<link rel="stylesheet" href="../../css/site-chrome.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="goo" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>
@@ -502,5 +503,6 @@ function dsel(i){[].forEach.call(dn,function(b,k){b.classList.toggle('on',k===i)
 render([]);
 })();
 </script>
+<script src="../../js/site-chrome.js" data-project="tides" data-header="none"></script>
 </body>
 </html>
