@@ -191,7 +191,7 @@ var mouse, hovArt, drag, didDrag;
    CHANGE SPIN SPEED: edit AUTO_TARGET
    LOCATION: js/art-3d.js  lines 138 – 139
 ──────────────────────────────────────────────────────────────*/
-var AUTO_TARGET = 0.0011;   /* Rito: slower orbit (was 0.002) */
+var AUTO_TARGET = 0.00045;   /* Rito: really slow orbit (was 0.002, then 0.0011) */
 var DAMPING     = 0.88;
 
 /* ── Main init — runs once all images have loaded ─────────────*/
@@ -380,7 +380,7 @@ function init() {
   window.addEventListener('mouseup', function() {
     if (!didDrag && hovArt >= 0) window.location.href = ARTWORKS[hovArt].url;
     drag  = null;
-    phase = 'inertia'; velTheta *= 0.55; velPhi *= 0.55;   /* slower coast after a drag */
+    phase = 'inertia'; velTheta *= 0.3; velPhi *= 0.3;   /* slower coast after a drag */
   });
 
   /* ── Zoom: scroll wheel ──────────────────────────────────────
@@ -487,14 +487,14 @@ function init() {
     if (e.touches.length === 0) {
       _tap0 = null;
       drag  = null;
-      phase = 'inertia'; velTheta *= 0.55; velPhi *= 0.55;   /* slower coast after a drag */
+      phase = 'inertia'; velTheta *= 0.3; velPhi *= 0.3;   /* slower coast after a drag */
     } else {
       drag = null;   // one finger left after a pinch: don't jump
     }
   }, { passive: false });
 
   canvas.addEventListener('touchcancel', function() {
-    _tap0 = null; drag = null; phase = 'inertia'; velTheta *= 0.55; velPhi *= 0.55;   /* slower coast after a drag */
+    _tap0 = null; drag = null; phase = 'inertia'; velTheta *= 0.3; velPhi *= 0.3;   /* slower coast after a drag */
   });
 
   /* ── Resize ──────────────────────────────────────────────────*/
