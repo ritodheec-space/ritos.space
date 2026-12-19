@@ -5,17 +5,12 @@ const ORBS = [
   { name: 'fashion',        year: 1, url: 'projects/fashion.html',        x: 13, y: 14, size: 200, dimOp: 0.24 },
 
   // ── 2nd year (8) ─────────────────────────────────────────
-  { name: 'flatware',       year: 2, url: 'projects/flatware.html',       x: 28, y: 22, size: 220, dimOp: 0.25 },
   { name: 'shelf',          year: 2, url: 'projects/shelf.html',          x: 69, y: 38, size: 205, dimOp: 0.22 },
-  { name: 'dispenser',      year: 2, url: 'projects/dispenser.html',      x: 20, y: 50, size: 215, dimOp: 0.24 },
   { name: 'timer',          year: 2, url: 'projects/timer.html',          x: 83, y: 52, size: 195, dimOp: 0.26 },
-  { name: 'knife',          year: 2, url: 'projects/knife.html',          x: 46, y: 32, size: 230, dimOp: 0.21 },
   { name: 'design drawing', year: 2, url: 'projects/design-drawing.html', x: 91, y: 13, size: 190, dimOp: 0.25 },
-  { name: 'CAD',            year: 2, url: 'projects/cad.html',            x: 56, y: 10, size: 210, dimOp: 0.22 },
   { name: 'bus app',        year: 2, url: 'projects/bus-app.html',        x: 80, y: 20, size: 200, dimOp: 0.26 },
 
   // ── 3rd year (9) ─────────────────────────────────────────
-  { name: 'mutto',          year: 3, url: 'projects/mutto.html',          x: 36, y: 13, size: 208, dimOp: 0.23 },
   { name: 'chair',          year: 3, url: 'projects/chair.html',          x: 61, y: 55, size: 218, dimOp: 0.25 },
   { name: 'calculator',     year: 3, url: 'projects/calculator.html',     x: 10, y: 30, size: 200, dimOp: 0.22 },
   { name: 'booth',          year: 3, url: 'projects/booth.html',          x: 76, y: 14, size: 212, dimOp: 0.24 },
