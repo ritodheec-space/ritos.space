@@ -29,34 +29,67 @@
 
   <main class="about-page">
 
-    <img class="about-photo" src="about/Aboutme picture.jpg" alt="Ritodhee Chatterjee">
+    <div class="about-left" id="aboutLeft">
 
-    <div class="about-bio">
-      <p>Ritodhee Chatterjee</p>
-      <p>University of Illinois @ Urbana Champaign</p>
-      <p>BFA Industrial Design, Informatics minor</p>
-    </div>
+      <img class="about-photo" src="about/aboutme-photo-2.jpg?v=2" alt="Ritodhee Chatterjee">
 
-    <div class="about-contact">
-      <a href="https://www.linkedin.com/in/ritodhee/" target="_blank" rel="noopener">linkedin.com/in/ritodhee</a>
-      <a href="mailto:ritodheec@gmail.com">ritodheec@gmail.com</a>
-    </div>
-
-    <a class="resume-btn" href="about/Resume.pdf" target="_blank" rel="noopener" aria-label="View resume">
-      <div class="resume-icon">
-        <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M3 1h11l7 7v17H3V1z" stroke="#666" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
-          <path d="M14 1v7h7" stroke="#666" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
-          <line x1="6" y1="13" x2="16" y2="13" stroke="#666" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="6" y1="17" x2="16" y2="17" stroke="#666" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="6" y1="21" x2="12" y2="21" stroke="#666" stroke-width="1.2" stroke-linecap="round"/>
-        </svg>
+      <div class="about-bio">
+        <p>Ritodhee Chatterjee</p>
+        <p>University of Illinois @ Urbana Champaign</p>
+        <p>BFA Industrial Design, Informatics minor</p>
       </div>
-      <span>resume</span>
-    </a>
+
+      <div class="about-contact">
+        <a href="https://www.linkedin.com/in/ritodhee/" target="_blank" rel="noopener">linkedin.com/in/ritodhee</a>
+        <a href="mailto:ritodheec@gmail.com">ritodheec@gmail.com</a>
+      </div>
+
+      <a class="resume-btn" href="about/Resume.pdf" target="_blank" rel="noopener" aria-label="View resume">
+        <div class="resume-icon">
+          <svg width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M3 1h11l7 7v17H3V1z" stroke="#666" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
+            <path d="M14 1v7h7" stroke="#666" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
+            <line x1="6" y1="13" x2="16" y2="13" stroke="#666" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="6" y1="17" x2="16" y2="17" stroke="#666" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="6" y1="21" x2="12" y2="21" stroke="#666" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span>resume</span>
+      </a>
+
+    </div>
+
+    <!--
+    ═══════════════════════════════════════════════════════════════
+      ABOUT TREE
+      Starts as a single "more about me" node centered in the
+      empty right-hand space. Clicking a node reveals its children
+      to the right, connected by a drawn SVG line; the left profile
+      column eases further left to make room.
+
+      TO ADD MORE NODES: extend the ABOUT_TREE data in js/about-tree.js
+    ═══════════════════════════════════════════════════════════════
+    -->
+    <div class="about-tree" id="aboutTree">
+      <svg class="tree-lines" id="treeLines"></svg>
+      <div class="tree-nodes" id="treeNodes"></div>
+      <div class="photo-grid" id="photoGrid" aria-hidden="true">
+        <div class="photo-canvas" id="photoCanvas"></div>
+      </div>
+    </div>
 
   </main>
 
+  <div class="photo-end-hint" id="photoEndHint" aria-hidden="true">you&rsquo;ve reached the end</div>
+
+  <div class="photo-lightbox" id="photoLightbox" aria-hidden="true">
+    <button class="photo-lightbox-close" id="photoLightboxClose" aria-label="Close photo">&times;</button>
+    <img id="photoLightboxImg" alt="">
+  </div>
+
   <script src="js/main.js"></script>
+  <script src="js/about-tree.js"></script>
+  <script src="js/photography-data.js"></script>
+  <script src="js/photo-grid.js"></script>
 </body>
 </html>

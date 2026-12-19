@@ -9,13 +9,34 @@ html, body {
   background: #fff;
 }
 
+/* Three-column grid: an empty flexible gutter, the fixed-width
+   profile column (truly centered on the page while closed,
+   since the gutter and the tree pane grow equally), then the
+   tree pane. Opening the tree collapses the left gutter so
+   everything eases toward the left edge, freeing the right side
+   for the tree to grow into. */
 .about-page {
+  display: grid;
+  grid-template-columns: 0fr auto 1fr;   /* profile sits on the left (Rito) */
+  align-items: stretch;
+  min-height: 100vh;
+  box-sizing: border-box;
+  transition: grid-template-columns 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.about-page.tree-open {
+  grid-template-columns: 0fr auto 1fr;
+}
+
+/* ── Left profile column ── */
+.about-left {
+  grid-column: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-evenly;
-  padding: 80px 24px 48px;
-  min-height: 100vh;
+  gap: 24px;
+  padding: 76px 48px 40px 48px;
   box-sizing: border-box;
 }
 
@@ -24,13 +45,15 @@ html, body {
   display: block;
   width: auto;
   max-width: min(280px, 80vw);
+  max-height: 46vh;          /* keeps the whole stack on screen */
+  object-fit: contain;
   height: auto;
   flex-shrink: 0;
 }
 
 /* ── Bio text ── */
 .about-bio {
-  text-align: center;
+  text-align: left;
 }
 
 .about-bio p {
@@ -45,7 +68,7 @@ html, body {
 
 /* ── Contact links ── */
 .about-contact {
-  text-align: center;
+  text-align: left;
 }
 
 .about-contact a {
@@ -65,7 +88,7 @@ html, body {
 .resume-btn {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   text-decoration: none;
   color: #111;
@@ -89,9 +112,380 @@ html, body {
   justify-content: center;
 }
 
+/* ── About tree ── */
+.about-tree {
+  grid-column: 3;
+  position: relative;
+  min-width: 0;
+}
+
+.tree-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tree-lines path {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.3);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.4s ease;
+}
+
+.tree-nodes {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.tree-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 0.4px;
+  color: #111;
+  background: none;
+  border: none;
+  padding: 8px 4px;
+  white-space: nowrap;
+  text-transform: lowercase;
+  cursor: pointer;
+  user-select: none;
+  opacity: 1;
+  transition: left 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              top 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.45s ease,
+              transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              color 0.2s ease;
+}
+.tree-node:hover { color: #000; opacity: 0.6; }
+.tree-node.leaf { cursor: default; }
+.tree-node.leaf:hover { color: #111; opacity: 1; }
+
+.tree-node.align-left {
+  transform: translate(0, -50%);
+}
+
+.tree-node.has-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tree-icon-chip {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Node position (left/top, in px) and visibility are computed
+   and set directly by js/about-tree.js — every depth is handled
+   there, so no per-node CSS is needed here. */
+
+/* The "photography" leaf opens a reveal grid instead of children —
+   give it pointer feedback like a non-leaf node, plus a little
+   disclosure arrow (js/photo-grid.js adds it once) that flips to
+   show the toggle can be closed again. */
+#node-photography { cursor: pointer; }
+#node-photography:hover { color: #000; opacity: 0.6; }
+
+.photo-arrow {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 9px;
+  opacity: 0.45;
+  transform: rotate(0deg);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.about-tree.photo-active .photo-arrow { transform: rotate(90deg); }
+
+.photo-next-hint {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.photo-next-hint.show { opacity: 0.55; }
+
+/* ── Photo reveal grid ──
+   A tight, justified grid of blank tiles (each sized to its own
+   photo's real aspect ratio, so nothing gets cropped or distorted)
+   spread across a canvas bigger than the tree pane in both
+   directions, laid underneath it while "photography" is active.
+   js/photo-grid.js reveals a tile (fades its photo in) as the
+   cursor/finger passes near it, pans the canvas on a two-finger
+   drag/swipe (either direction) to uncover more of it, and fades
+   everything back out on close. The tree itself stays open and
+   visible the whole time, photos and all — a text-shadow keeps the
+   node labels legible wherever a photo lands underneath them. */
+.about-tree.photo-active .tree-node {
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 0 12px rgba(255, 255, 255, 0.85);
+}
+
+.photo-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  touch-action: none;
+}
+.photo-grid.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.photo-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.photo-tile {
+  position: absolute;
+  overflow: hidden;
+  background: #eee;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity 0.5s ease;
+}
+.photo-tile.revealed {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Tiny cursor-attached prompt shown once every unique photo has
+   been revealed, then hidden again a moment later — the photos
+   themselves stay revealed. */
+.photo-end-hint {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: #111;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 300;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  padding: 6px 11px;
+  border-radius: 4px;
+  opacity: 0;
+  transform: translate(-50%, -140%);
+  transition: opacity 0.3s ease;
+}
+.photo-end-hint.show { opacity: 1; }
+
+/* ── Photo lightbox ──
+   Clicking a revealed tile opens it full-size over a blurred
+   backdrop; the X returns to the grid with the tree exactly as it
+   was — nothing about the grid or tree state changes. */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.photo-lightbox.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.photo-lightbox img {
+  max-width: 86vw;
+  max-height: 86vh;
+  object-fit: contain;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+  border-radius: 2px;
+}
+
+.photo-lightbox-close {
+  position: absolute;
+  top: 28px;
+  right: 32px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.85);
+  color: #111;
+  font-size: 22px;
+  line-height: 1;
+  font-family: var(--font-display);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+.photo-lightbox-close:hover { background: #fff; }
+
+/* ── Tree node kinds: link / compact list / story (Jamtown) ──
+   Kept small and tight so the tree stays condensed when open. */
+.tree-link { text-decoration: none; }
+.tree-link .link-arrow {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 10px;
+  opacity: 0.45;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.tree-link:hover .link-arrow { transform: translate(1px, -1px); opacity: 0.9; }
+
+.tree-node.tree-list,
+.tree-node.tree-caption { cursor: default; padding: 0; }
+.tree-node.tree-list:hover,
+.tree-node.tree-caption:hover { opacity: 1; color: #111; }
+.tree-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0.3px;
+  color: #444;
+}
+.tree-caption {
+  font-size: 10.5px;
+  letter-spacing: 0.4px;
+  color: #888;
+}
+
+.tree-node.tree-story {
+  display: block;
+  width: 270px;
+  padding: 8px 4px 0;
+  white-space: normal;
+  text-align: left;
+  text-transform: none;
+  /* title's centre sits on the branch row (8px pad + half of 18px) */
+  transform: translate(0, -17px);
+}
+.tree-node.tree-story.is-open { transform: translate(0, -25px); }
+.tree-node.tree-story:hover { opacity: 1; }
+.tree-story .story-title {
+  display: block;
+  line-height: 18px;
+  transition: opacity 0.2s ease;
+}
+.tree-story:hover .story-title { opacity: 0.6; }
+.tree-story .story-text {
+  display: block;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: 0.2px;
+  color: #444;
+  transition: max-height 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, margin 0.6s ease;
+}
+.tree-story.is-open .story-text { max-height: 220px; opacity: 1; margin-top: 4px; }
+
+/* Org branches beside the Jamtown paragraph. */
+#node-org-amnesty, #node-org-ewb, #node-org-prn, #node-org-iscu { font-size: 12px; padding: 4px; }
+.tree-icon-chip.has-logo { background: none; width: auto; min-width: 19px; height: 19px; }
+.tree-icon-chip.has-logo img { display: block; height: 19px; width: auto; max-width: 44px; object-fit: contain; }
+#node-org-iscu .tree-icon-chip:not(.has-logo),
+#node-org-ewb  .tree-icon-chip:not(.has-logo),
+#node-org-prn  .tree-icon-chip:not(.has-logo) { width: auto; padding: 0 4px; }
+
+@media (max-width: 768px) {
+  .tree-node.tree-story { width: min(270px, calc(100vw - 48px)); }
+}
+
 /* ── Mobile ── */
 @media (max-width: 768px) {
-  .about-page { padding: 64px 20px 40px; }
+  .about-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+  .about-page.tree-open { grid-template-columns: 1fr; }
+  .about-left { grid-column: 1; grid-row: 1; padding: 72px 28px 48px; gap: 22px; }
   .about-bio p,
   .about-contact a { font-size: 15px; }
+
+  /* Base height while closed; js/about-tree.js grows this via
+     min-height as deeper branches open, so the page scrolls to
+     reveal them. */
+  .about-tree { grid-column: 1; grid-row: 2; width: 100%; min-height: 50vh; }
+}
+
+@media (max-width: 768px) {
+  #node-org-amnesty, #node-org-ewb, #node-org-prn, #node-org-iscu { white-space: normal; text-align: left; }
+}
+
+/* Tech-stack tools: one tight branch each. */
+.tree-node.tree-item {
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  color: #444;
+  padding: 1px 4px;
+  line-height: 15px;
+  cursor: default;
+}
+.tree-node.tree-item:hover { opacity: 1; color: #444; }
+
+/* Small caption line under a node's label (e.g. remote magazine). */
+.tree-node.has-note { text-align: left; }
+.tree-node .node-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.2px;
+  color: #777;
+  text-transform: none;
+}
+
+/* Phones: no "more about me" tree / photo grid (Rito) — just the
+   profile column, as on the live page. */
+@media (max-width: 768px) {
+  .about-tree, .photo-end-hint, .photo-lightbox { display: none !important; }
 }
