@@ -97,3 +97,24 @@ var STRIP_ARTWORKS = [
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
 })();
+
+/* ── Pacific clock (bottom-middle edge, desktop) — same as art.html ── */
+(function () {
+  if (document.getElementById('artClock')) return;
+  var el = document.createElement('div');
+  el.className = 'art-clock';
+  el.id = 'artClock';
+  el.setAttribute('aria-live', 'off');
+  document.body.appendChild(el);
+  var fmt = null;
+  try {
+    fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles',
+      hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
+  } catch (e) {}
+  function tick() {
+    var now = new Date();
+    el.textContent = fmt ? fmt.format(now).toLowerCase().replace(/ (p[sd]t)$/, '  $1').replace(/p[sd]t$/, function (z) { return z.toUpperCase(); }) : '';
+    setTimeout(tick, 1000 - (now.getMilliseconds() % 1000) + 5);
+  }
+  tick();
+})();

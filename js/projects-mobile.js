@@ -72,16 +72,18 @@
   function layout() {
     measurePads();
     var avail = window.innerHeight - TOP_PAD - BOTTOM_PAD;
-    /* small list (Rito): rows 28-34px, names ~20px at the wave's peak */
-    ROW    = Math.max(28, Math.min(34, Math.floor(avail / N)));
-    MAX    = Math.round(ROW * 0.6);
-    BASE   = Math.round(MAX * 0.56);
-    RADIUS = ROW * 2.5;
+    /* tighter list (Rito): rows 24-30px, names 12-13px at rest and
+       ~1.75x at the wave's peak; the element is laid out at MAX and
+       shrunk with scale(), so rows never reflow */
+    ROW    = Math.max(24, Math.min(30, Math.floor(avail / N)));
+    BASE   = Math.max(12, Math.round(ROW * 0.44));
+    MAX    = Math.round(BASE * 1.75);
+    RADIUS = ROW * 2.6;
     list.style.top = (TOP_PAD + Math.max(0, (avail - ROW * N) / 2)) + 'px';
     for (var k = 0; k < items.length; k++) {
       items[k].parentNode.style.height = ROW + 'px';
       items[k].style.fontSize = MAX + 'px';
-      items[k]._s = -1;
+      items[k]._t = -1;
     }
   }
 
@@ -114,11 +116,15 @@
       var d = Math.abs(k * ROW + ROW / 2 - cur);
       d = Math.min(d, L - d);        /* ring: the wave wraps bottom → top */
       if (d < bestD) { bestD = d; best = k; }
-      var t = reduced.matches ? 0 : Math.max(0, 1 - d / RADIUS);
+      /* growth shows which name is active, so it stays on even with
+         Reduce Motion (it only follows the finger then; no idle glide).
+         Squared falloff: the active name clearly biggest, neighbours taper. */
+      var t = Math.max(0, 1 - d / RADIUS); t = t * t;
+      if (Math.abs(t - items[k]._t) < 0.002) continue;
+      items[k]._t = t;
       var size = BASE + (MAX - BASE) * t;
-      if (Math.abs(size - items[k]._s) < 0.05) continue;
-      items[k]._s = size;
-      items[k].style.transform = 'scale(' + (size / MAX).toFixed(3) + ')';
+      items[k].style.transform = 'translateZ(0) scale(' + (size / MAX).toFixed(4) + ')';
+      items[k].style.color = 'rgba(10,25,70,' + (0.42 + 0.58 * t).toFixed(3) + ')';
     }
     for (var j = 0; j < N; j++) items[j].classList.toggle('hover', j === best);
     if (!sheetOpen) showImage(best);

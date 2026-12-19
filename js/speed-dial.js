@@ -93,9 +93,26 @@
     var rate = Math.round((MIN + Math.round(pos) * STEP) * 100) / 100;
     dial.setAttribute('aria-valuenow', String(rate));
     dial.setAttribute('aria-valuetext', rate + ' times speed');
-    if (Math.abs(video.playbackRate - rate) > 1e-6) {
-      try { video.playbackRate = rate; video.defaultPlaybackRate = rate; } catch (e) { /* unsupported rate */ }
-    }
+    applyRate(rate);
+  }
+
+  /* Apply the speed WHILE the dial moves. iOS Safari stalls the
+     video if playbackRate is changed on every touchmove, so changes
+     are applied at most every ~90ms (plus a trailing update), and
+     the video is nudged to keep playing if a rate change paused it. */
+  var wantRate = null, lastApply = 0, applyT = null;
+  function applyRate(rate) {
+    wantRate = rate;
+    var now = performance.now();
+    if (now - lastApply >= 90) flushRate();
+    else if (!applyT) applyT = setTimeout(flushRate, 90 - (now - lastApply));
+  }
+  function flushRate() {
+    clearTimeout(applyT); applyT = null;
+    lastApply = performance.now();
+    if (wantRate == null || Math.abs(video.playbackRate - wantRate) < 1e-6) return;
+    try { video.playbackRate = wantRate; video.defaultPlaybackRate = wantRate; } catch (e) { /* unsupported rate */ }
+    if (video.paused && video.autoplay !== false) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
   }
 
   function setPos(p) { pos = clampPos(p); render(); }

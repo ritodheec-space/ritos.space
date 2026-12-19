@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Art — Ritodhee Chatterjee</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/art.css">
@@ -42,6 +42,9 @@
     <div class="art-tooltip" id="artTooltip"></div>
   </main>
 
+  <!-- Live clock, bottom-middle: always Pacific time (PST/PDT). -->
+  <div class="art-clock" id="artClock" aria-live="off"></div>
+
   <!-- Three.js r128 — served locally -->
   <script src="js/three.min.js"></script>
   <script src="js/main.js"></script>
@@ -79,6 +82,40 @@
       });
 
       wrap.addEventListener('click', function(e) { e.stopPropagation(); });
+    })();
+  </script>
+
+  <script>
+    /* ── Pacific-time clock (Rito: always PST/PDT) ── */
+    (function () {
+      var el = document.getElementById('artClock');
+      if (!el) return;
+      var fmt = null;
+      try {
+        fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles',
+          hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
+      } catch (e) {}
+      function tick() {
+        var now = new Date();
+        el.textContent = fmt ? fmt.format(now).toLowerCase().replace(/ (p[sd]t)$/, '  $1').replace(/p[sd]t$/, function (z) { return z.toUpperCase(); }) : '';
+        setTimeout(tick, 1000 - (now.getMilliseconds() % 1000) + 5);
+      }
+      tick();
+
+      /* Keep clock (and name) pinned to the visible bottom edge, just above
+         Safari's address bar, even when the toolbar shows/hides. */
+      var vv = window.visualViewport;
+      if (vv) {
+        var root = document.documentElement;
+        var pin = function () {
+          var off = window.innerHeight - (vv.height + vv.offsetTop);
+          root.style.setProperty('--vv-offset', Math.max(0, Math.round(off)) + 'px');
+        };
+        vv.addEventListener('resize', pin);
+        vv.addEventListener('scroll', pin);
+        window.addEventListener('orientationchange', function () { setTimeout(pin, 300); });
+        pin();
+      }
     })();
   </script>
 

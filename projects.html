@@ -68,7 +68,10 @@
         clearTimeout(hideT);
         var withImg = !!p.img && inCat(p);
         if (withImg) {
+          var same = bg.classList.contains('active') && bg.dataset.img === p.img;
           bg.style.backgroundImage = 'url("' + p.img + '")';
+          bg.dataset.img = p.img;
+          if (!same) { bg.classList.remove('zoom'); void bg.offsetWidth; bg.classList.add('zoom'); }
           bg.classList.add('active');
         } else {
           bg.classList.remove('active');

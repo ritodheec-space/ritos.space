@@ -29,6 +29,10 @@
   background: rgba(255, 255, 255, 0.55);
 }
 .projects-bg.active { opacity: 1; }
+/* very slow zoom while a project is hovered (restarted per hover in projects.html) */
+.projects-bg.zoom { animation: projBgZoom 30s cubic-bezier(0.3, 0.45, 0.5, 1) forwards; will-change: transform; }
+@keyframes projBgZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .projects-bg.zoom { animation: none; } }
 
 /* ── Project dock (centered) ── */
 .proj-dock {
@@ -116,7 +120,7 @@
     touch-action: none;
   }
   .mproj-list li {
-    height: 48px;
+    height: 28px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -125,9 +129,9 @@
   /* Same look as the desktop dock names; size comes from a scale set
      in js (32px * scale), so rows never move while the wave passes. */
   .mproj-item {
-    display: block;
+    display: inline-block;
     font-family: var(--font-display);
-    font-size: 32px;
+    font-size: 21px;
     font-weight: 300;
     letter-spacing: 0.8px;
     line-height: 1.2;
@@ -135,11 +139,15 @@
     text-decoration: none;
     text-transform: lowercase;
     white-space: nowrap;
-    opacity: 0.7;
-    transform: scale(0.5625);
-    transform-origin: center;
-    transition: opacity 0.12s ease;
+    opacity: 1;                     /* js drives colour alpha per frame */
+    transform: scale(0.5714);
+    transform-origin: 50% 50%;
+    transition: none;               /* every frame is set by rAF in js */
     will-change: transform;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
     -webkit-tap-highlight-color: transparent;
   }
   .mproj-item.hover { opacity: 1; }
@@ -267,10 +275,15 @@ body.cat-on .mproj-item.cat-match { opacity: 1; }
     position: absolute;
     inset: 0;
     background: rgba(10, 25, 70, 0.18);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);           /* closing */
   }
-  .msheet.open .msheet-backdrop { opacity: 1; }
+  .msheet.open .msheet-backdrop {
+    opacity: 1;
+    transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1);       /* opening */
+  }
 
   .msheet-card {
     position: absolute;
@@ -283,12 +296,16 @@ body.cat-on .mproj-item.cat-match { opacity: 1; }
     background: #0a1946;
     color: #fff;
     transform: translateY(105%);
-    transition: transform 0.38s cubic-bezier(.2, .8, .2, 1);
+    transition: transform 0.52s cubic-bezier(0.32, 0.72, 0, 1);     /* closing */
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
     touch-action: none;
+    will-change: transform;
   }
-  .msheet.open .msheet-card { transform: translateY(0); }
-  .msheet-card.drag { transition: none; }
+  .msheet.open .msheet-card {
+    transform: translateY(0);
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);     /* opening / snap back */
+  }
+  .msheet .msheet-card.drag { transition: none; }
   .msheet.leaving .msheet-card { transition: transform 0.26s ease-in; }
 
   .msheet-img {
@@ -370,5 +387,6 @@ body.cat-on .mproj-item.cat-match { opacity: 1; }
 }
 
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
-  .msheet-card, .msheet-backdrop { transition: none; }
+  .msheet-card, .msheet-backdrop,
+  .msheet.open .msheet-card, .msheet.open .msheet-backdrop { transition: none; }
 }

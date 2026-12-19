@@ -216,7 +216,7 @@ function init() {
      CHANGE STARTING DISTANCE: edit orb.r (also the intro start below)
      LOCATION: js/art-3d.js  lines 163 – 164
   ──────────────────────────────────────────────────────────────*/
-  orb       = { theta: 0, phi: 1.2, r: 70 };
+  orb       = { theta: 0, phi: 1.2, r: 80 };
   velTheta  = 0; velPhi  = 0;
   prevTheta = 0; prevPhi = 0;
   phase     = 'intro';
@@ -280,7 +280,7 @@ function init() {
 
     var th = Math.random() * Math.PI * 2;
     var ph = Math.acos(2 * Math.random() - 1);
-    var r  = 8 + Math.random() * 22;   /* ← SPREAD: increase 22 to spread orbs further apart  */
+    var r  = 10 + Math.random() * 29;   /* ← SPREAD: increase 22 to spread orbs further apart  */
     pos[ai * 3]     = r * Math.sin(ph) * Math.cos(th);
     pos[ai * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
     pos[ai * 3 + 2] = r * Math.cos(ph);
@@ -358,8 +358,7 @@ function init() {
   canvas.addEventListener('mousemove', function(e) {
     mouse.x = (e.clientX / window.innerWidth)  *  2 - 1;
     mouse.y = (e.clientY / window.innerHeight) * -2 + 1;
-    tooltip.style.left = (e.clientX + 14) + 'px';
-    tooltip.style.top  = (e.clientY - 10) + 'px';
+    /* (name now sits fixed at the bottom-middle of the screen — see css/art.css) */
 
     if (drag) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) didDrag = true;
@@ -390,16 +389,39 @@ function init() {
   ──────────────────────────────────────────────────────────────*/
   canvas.addEventListener('wheel', function(e) {
     e.preventDefault();
-    orb.r = Math.max(8, Math.min(55, orb.r + e.deltaY * 0.04));
+    orb.r = Math.max(8, Math.min(66, orb.r + e.deltaY * 0.04));
   }, { passive: false });
 
   /* ── Touch events (mobile) ───────────────────────────────────*/
   var _pinchDist0 = 0;
 
+  /* Tap = show name only; double tap (or tapping the orb whose name is
+     already showing) = open. Drags / pinches never count as taps. */
+  var touchMode = false, tapSel = -1, _tap0 = null, _multi = false;
+  var _lastTapArt = -1, _lastTapTime = 0;
+  var TAP_MOVE = 10, TAP_TIME = 350, DBL_TIME = 350;
+  canvas.style.touchAction = 'none';
+
+  function setTapSel(ai) {
+    tapSel = ai;
+    hovArt = ai;
+    hovUnif.value = ai;
+    if (ai >= 0) {
+      tooltip.textContent = ARTWORKS[ai].name;
+      tooltip.classList.add('visible');
+    } else {
+      tooltip.classList.remove('visible');
+    }
+  }
+
   canvas.addEventListener('touchstart', function(e) {
     e.preventDefault();
+    touchMode = true;
+    if (e.touches.length > 1) _multi = true;
     if (e.touches.length === 1) {
       var t = e.touches[0];
+      _multi = false;
+      _tap0 = { x: t.clientX, y: t.clientY, time: Date.now() };
       drag      = { x: t.clientX, y: t.clientY, theta: orb.theta, phi: orb.phi };
       didDrag   = false;
       phase     = 'drag';
@@ -419,7 +441,7 @@ function init() {
     e.preventDefault();
     if (e.touches.length === 1 && drag) {
       var t = e.touches[0];
-      if (Math.hypot(t.clientX - drag.x, t.clientY - drag.y) > 6) didDrag = true;
+      if (Math.hypot(t.clientX - drag.x, t.clientY - drag.y) > TAP_MOVE) didDrag = true;
       orb.theta = drag.theta - (t.clientX - drag.x) * 0.006;
       orb.phi   = Math.max(0.2, Math.min(Math.PI - 0.2,
                     drag.phi - (t.clientY - drag.y) * 0.006));
@@ -428,22 +450,51 @@ function init() {
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
       );
-      orb.r       = Math.max(8, Math.min(55, orb.r - (d - _pinchDist0) * 0.05));
+      orb.r       = Math.max(8, Math.min(66, orb.r - (d - _pinchDist0) * 0.05));
       _pinchDist0 = d;
     }
   }, { passive: false });
 
   canvas.addEventListener('touchend', function(e) {
-    if (!didDrag && e.changedTouches.length > 0) {
+    e.preventDefault();   // stops iOS double-tap zoom + synthetic clicks
+    var isTap = !didDrag && !_multi && _tap0 && e.touches.length === 0 &&
+                e.changedTouches.length > 0 &&
+                (Date.now() - _tap0.time) < TAP_TIME;
+    if (isTap) {
       var t  = e.changedTouches[0];
+      if (Math.hypot(t.clientX - _tap0.x, t.clientY - _tap0.y) > TAP_MOVE) isTap = false;
+    }
+    if (isTap) {
       var mx = (t.clientX / window.innerWidth)  *  2 - 1;
       var my = (t.clientY / window.innerHeight) * -2 + 1;
       ray.setFromCamera(new THREE.Vector2(mx, my), camera);
       var hits = ray.intersectObject(points);
-      if (hits.length > 0) window.location.href = ARTWORKS[artOf[hits[0].index]].url;
+      var now  = Date.now();
+      if (hits.length > 0) {
+        var ai = artOf[hits[0].index];
+        var dbl = (ai === _lastTapArt && now - _lastTapTime < DBL_TIME) || ai === tapSel;
+        if (dbl) {
+          window.location.href = ARTWORKS[ai].url;
+        } else {
+          setTapSel(ai);
+          _lastTapArt = ai; _lastTapTime = now;
+        }
+      } else {
+        setTapSel(-1);
+        _lastTapArt = -1;
+      }
     }
-    drag  = null;
-    phase = 'inertia';
+    if (e.touches.length === 0) {
+      _tap0 = null;
+      drag  = null;
+      phase = 'inertia';
+    } else {
+      drag = null;   // one finger left after a pinch: don't jump
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchcancel', function() {
+    _tap0 = null; drag = null; phase = 'inertia';
   });
 
   /* ── Resize ──────────────────────────────────────────────────*/
@@ -468,7 +519,7 @@ function init() {
     if (phase === 'intro') {
       frm++;
       var t = frm / INTRO;
-      orb.r = 70 - (70 - 38) * (1 - Math.pow(1 - t, 3));  // cubic ease-out
+      orb.r = 80 - (80 - 46) * (1 - Math.pow(1 - t, 3));  // cubic ease-out
       if (frm >= INTRO) phase = 'spin';
     }
 
@@ -499,7 +550,8 @@ function init() {
       uBright[i] += (tgtBrig[i] - uBright[i]) * 0.07;
     }
 
-    // Raycast to find hovered artwork
+    // Raycast to find hovered artwork (touch devices use tap selection instead)
+    if (touchMode) { renderer.render(scene, camera); return; }
     ray.setFromCamera(mouse, camera);
     var hits = ray.intersectObject(points);
     if (hits.length > 0) {
