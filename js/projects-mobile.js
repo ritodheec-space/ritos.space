@@ -14,7 +14,7 @@
    • Tap a name: a card slides up from the bottom with the picture,
      description, View Project and an X. Swipe/scroll the card up to
      open the project, swipe it down or press X to drop it.
-   Reduced motion: no glide, no growth. Desktop never runs this.
+   Reduced motion: the slow idle wave still runs (Rito). Desktop never runs this.
 ================================================================ */
 (function () {
   'use strict';
@@ -272,7 +272,8 @@
     var dt = Math.min(0.05, (now - prev) / 1000);
     prev = now;
     if (mq.matches) {
-      var idle = !reduced.matches && !touching && !sheetOpen && now - lastInput > RESUME_MS;
+      /* runs even with Reduce Motion on (Rito asked for the idle wave on his phone; it is slow and gentle) */
+      var idle = !touching && !sheetOpen && now - lastInput > RESUME_MS;
       if (idle) {
         var target = ROW / SEC_PER;                       /* px per second */
         speed += (target - speed) * Math.min(1, dt / EASE_IN_S * 3);
