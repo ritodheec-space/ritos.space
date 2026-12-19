@@ -294,7 +294,7 @@ html, body {
   .landing .scroll-hint {
     top: calc(50% + 70px);
     bottom: auto;
-    z-index: 15;
+    z-index: 9;   /* under the menu blur (z 10) so it blurs with the page */
   }
 }
 .scroll-hint .hint-phone { display: none; }

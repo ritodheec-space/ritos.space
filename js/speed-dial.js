@@ -46,7 +46,7 @@
     '.speed-dial-center{position:absolute;left:50%;bottom:5px;width:1.5px;height:16px;margin-left:-0.75px;',
     'background:#fff;border-radius:1px}',
     /* phones: a longer track sitting right under the video (top set in JS) */
-    '@media (max-width:768px){.speed-dial{top:auto;width:72vw;height:26px;filter:none}',
+    '@media (max-width:768px){.speed-dial{top:auto;width:72vw;height:26px;filter:none;z-index:9}',
     '.speed-dial-ticks{bottom:5px}.speed-dial-ticks i{height:4px}.speed-dial-ticks i.major{height:8px}.speed-dial-center{height:12px;bottom:4px}',
     /* the middle of a phone screen is the white page, so dark ticks there */
     '.speed-dial-ticks i{background:rgba(17,17,17,0.35)}.speed-dial-ticks i.major{background:rgba(17,17,17,0.75)}',
@@ -186,8 +186,11 @@
      horizontal swipe is hidden from main.js so it never also
      opens the menu. Touches on the dial itself use its own drag. */
   var tAxis = null, tX0 = 0, tY0 = 0;
+  var menuBlur = document.getElementById('blurOverlay');
+  function menuOpen() { return !!(menuBlur && menuBlur.classList.contains('active')); }
   window.addEventListener('touchstart', function (e) {
-    if (!phoneMQ.matches || e.touches.length !== 1 || dial.contains(e.target)) { tAxis = 'skip'; return; }
+    /* menu open: the dial sits blurred under it and ignores swipes */
+    if (!phoneMQ.matches || e.touches.length !== 1 || dial.contains(e.target) || menuOpen()) { tAxis = 'skip'; return; }
     tAxis = null; tX0 = e.touches[0].clientX; tY0 = e.touches[0].clientY;
   }, { capture: true, passive: true });
   window.addEventListener('touchmove', function (e) {
