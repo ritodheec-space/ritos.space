@@ -568,6 +568,24 @@ window.ABOUT_GRAPH = {
    "label": "canva",
    "x": 661.2,
    "y": 1239.6
+  },
+  {
+   "id": "bulls",
+   "label": "bulls",
+   "x": 208.9,
+   "y": 1619.1
+  },
+  {
+   "id": "kings",
+   "label": "kings",
+   "x": 143.1,
+   "y": 1662.8
+  },
+  {
+   "id": "illinois",
+   "label": "illinois",
+   "x": 97,
+   "y": 1579.4
   }
  ],
  "links": [
@@ -906,6 +924,18 @@ window.ABOUT_GRAPH = {
   {
    "a": "tool-procreate",
    "b": "art"
+  },
+  {
+   "a": "basketball",
+   "b": "bulls"
+  },
+  {
+   "a": "basketball",
+   "b": "kings"
+  },
+  {
+   "a": "basketball",
+   "b": "illinois"
   }
  ]
 };
