@@ -1,0 +1,160 @@
+/* ================================================================
+   cable-tree.css — "more about me" boxes + gravity cables
+   (js/cable-tree.js, laid out in the ritos.space tools app)
+================================================================ */
+.about-tree.cable-tree {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #fff;
+  touch-action: none;
+}
+.cable-tree .ct-cables {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cable-tree .ct-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.cable-tree .ct-node {
+  position: absolute;
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #111;
+  border-radius: 9px;
+  padding: 8px 14px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.25;
+  color: #111;
+  text-decoration: none;
+  text-transform: lowercase;
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.cable-tree .ct-node.ct-item { border-radius: 999px; padding: 6px 13px; font-size: 13px; }
+.cable-tree .ct-node.ct-has-note,
+.cable-tree .ct-node.ct-link { cursor: pointer; }
+/* boxes that are links: same orange as the note dot */
+.cable-tree .ct-node.ct-link { color: #FF7300; }
+.cable-tree .ct-node:hover { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); }
+.cable-tree .ct-node.ct-dragging,
+.cable-tree.ct-grabbing .ct-node { cursor: grabbing; }
+.cable-tree .ct-node.ct-dragging { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
+.cable-tree .ct-node:focus-visible { outline: 2px solid #FF7300; outline-offset: 2px; }
+.cable-tree .ct-row { display: flex; align-items: center; gap: 7px; }
+.cable-tree .ct-arrow { font-size: 12px; opacity: 0.55; }
+.cable-tree .ct-has-note .ct-row::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #FF7300;
+  margin-left: 1px;
+}
+.cable-tree .ct-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: none;
+}
+.cable-tree .ct-chip.has-logo { padding: 0; background: none; }
+.cable-tree .ct-chip img { height: 18px; width: auto; display: block; }
+.cable-tree .ct-note {
+  display: none;
+  width: 250px;
+  white-space: normal;
+  margin-top: 8px;
+}
+.cable-tree .ct-open { cursor: pointer; border-color: #FF7300; }
+.cable-tree .ct-open .ct-note { display: block; }
+.cable-tree .ct-note img {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  pointer-events: none;
+}
+.cable-tree .ct-note-text { display: block; font-size: 14px; line-height: 1.45; color: #555; }
+
+.cable-tree .ct-photos-btn { cursor: pointer; }
+
+/* Photography panel: square photos, 9 per row, scrolls; × closes */
+.ct-photos {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  background: #fff;
+  overflow-y: auto;
+  padding: 76px 28px 40px;
+  box-sizing: border-box;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+.ct-photos.is-open { opacity: 1; visibility: visible; }
+.ct-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+.ct-photo {
+  display: block;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  background: #f2f2f2;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.ct-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.ct-photo:hover img { transform: scale(1.04); }
+.ct-photos-close {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 61;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #111;
+  background: #fff;
+  color: #111;
+  font: 300 22px/1 var(--font-display);
+  cursor: pointer;
+}
+.ct-photos-close:hover { background: #111; color: #fff; }
+.photo-lightbox { z-index: 70; }
+@media (prefers-reduced-motion: reduce) { .ct-photos, .ct-photo img { transition: none; } }

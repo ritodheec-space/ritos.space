@@ -27,6 +27,7 @@
    TO ADD A BRANCH: add a { id, label, children: [...] } entry to
    a node's children array below.
 ════════════════════════════════════════════════════════════════ */
+/* TREE-TOOL:START — the ritos.space tools app rewrites everything up to TREE-TOOL:END */
 var ABOUT_TREE = {
   id: 'root',
   label: 'more about me',
@@ -94,6 +95,7 @@ var ABOUT_TREE = {
     },
   ],
 };
+/* TREE-TOOL:END */
 
 (function () {
   var tree     = document.getElementById('aboutTree');
@@ -612,6 +614,7 @@ var ABOUT_TREE = {
     var start = performance.now();
     function step(now) {
       layout();
+      positionCard();
       if (now - start < duration) raf = requestAnimationFrame(step);
       else raf = null;
     }
@@ -656,11 +659,94 @@ var ABOUT_TREE = {
     animate(950);
   }
 
+  /* ── Note card: a node with `image` opens a small card with its
+     picture (and its text/note) beside it when clicked. ── */
+  var card = null, cardRec = null;
+  function closeNoteCard() {
+    if (card) card.classList.remove('is-open');
+    cardRec = null;
+  }
+  /* Put the card where it covers the fewest visible nodes: above,
+     right, below or left of the clicked node. The side is chosen when
+     the card opens and again once the tree stops moving. */
+  var cardSide = null;
+  function cardSpot(side, r, w, h) {
+    var g = 16;
+    if (side === 'above') return { x: r.left, y: r.top - h - g };
+    if (side === 'below') return { x: r.left, y: r.bottom + g };
+    if (side === 'left')  return { x: r.left - w - g, y: r.top + r.height / 2 - h / 2 };
+    return { x: r.right + g, y: r.top + r.height / 2 - h / 2 };
+  }
+  function clampSpot(p, w, h) {
+    p.x = Math.max(16, Math.min(window.innerWidth - w - 16, p.x));
+    p.y = Math.max(16, Math.min(window.innerHeight - h - 16, p.y));
+    return p;
+  }
+  function pickSide(r, w, h) {
+    var boxes = allNodes.filter(function (n) { return n !== cardRec && isVisible(n); })
+      .map(function (n) { return n.el.getBoundingClientRect(); });
+    var best = 'right', bestCost = Infinity;
+    ['right', 'above', 'below', 'left'].forEach(function (side, i) {
+      var p = clampSpot(cardSpot(side, r, w, h), w, h), cost = i;
+      boxes.concat([r]).forEach(function (b) {
+        var ox = Math.min(p.x + w, b.right) - Math.max(p.x, b.left);
+        var oy = Math.min(p.y + h, b.bottom) - Math.max(p.y, b.top);
+        if (ox > 0 && oy > 0) cost += ox * oy;
+      });
+      if (cost < bestCost) { bestCost = cost; best = side; }
+    });
+    return best;
+  }
+  function positionCard(repick) {
+    if (!card || !cardRec) return;
+    if (!isVisible(cardRec)) { closeNoteCard(); return; }
+    var r = cardRec.el.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (repick === true || !cardSide) cardSide = pickSide(r, w, h);
+    var p = clampSpot(cardSpot(cardSide, r, w, h), w, h);
+    card.style.left = p.x + 'px';
+    card.style.top = p.y + 'px';
+  }
+  function showNoteCard(rec) {
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'note-card';
+      card.innerHTML = '<img alt=""><p class="note-card-title"></p><p class="note-card-text"></p>';
+      card.querySelector('img').addEventListener('load', function () { positionCard(true); });
+      document.body.appendChild(card);
+    }
+    cardRec = rec;
+    var img = card.querySelector('img');
+    img.alt = rec.data.imageAlt || rec.data.label;
+    img.src = rec.data.image;
+    card.querySelector('.note-card-title').textContent = rec.data.label;
+    var txt = rec.kind === 'story' ? '' : (rec.data.text || rec.data.note || '');
+    var t = card.querySelector('.note-card-text');
+    t.textContent = txt;
+    t.hidden = !txt;
+    card.classList.add('is-open');
+    cardSide = null;
+    positionCard(true);
+    setTimeout(function () { positionCard(true); }, 1000);
+  }
+  document.addEventListener('click', function (e) {
+    if (card && cardRec && !card.contains(e.target) && !cardRec.el.contains(e.target)) closeNoteCard();
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNoteCard(); });
+  window.addEventListener('resize', function () { positionCard(true); });
+
   allNodes.forEach(function (rec) {
+    if (rec.data.image) rec.el.classList.add('has-picture');
     /* Photography has its own click/double-click handling in
        js/photo-grid.js. Links just navigate. */
-    if (!rec.data.children.length || rec.data.id === 'photography' || rec.kind === 'link') return;
-    rec.el.addEventListener('click', function () { toggleOpen(rec); });
+    if (rec.data.id === 'photography' || rec.kind === 'link') return;
+    var opens = rec.data.children.length > 0 || rec.kind === 'story';
+    if (!opens && !rec.data.image) return;
+    rec.el.addEventListener('click', function () {
+      if (opens) toggleOpen(rec);
+      if (!rec.data.image) return;
+      if (opens ? rec.open : cardRec !== rec) showNoteCard(rec);
+      else closeNoteCard();
+    });
   });
 
   window.aboutTree = {
