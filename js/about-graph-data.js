@@ -314,7 +314,7 @@ window.ABOUT_GRAPH = {
    "label": "exhibitions",
    "x": 524.7,
    "y": 1631.9,
-   "text": "i’ve also curated some exhibitions during my coursework: “whose america? competing vision in colonial art” and “plant life in japanese art.”"
+   "text": "i’ve also curated some exhibitions during my coursework: “whose america? competing visions in colonial art” and “plant life in japanese art.”"
   },
   {
    "id": "sports",
